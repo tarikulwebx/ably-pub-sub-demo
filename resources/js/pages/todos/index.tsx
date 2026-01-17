@@ -13,13 +13,14 @@ import AppLayout from '@/layouts/app-layout';
 import { create, edit as editTodo } from '@/routes/todos';
 import { type Todo } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { useEchoPublic } from '@laravel/echo-react';
+import { useConnectionStatus, useEchoPublic } from '@laravel/echo-react';
 import { PencilIcon, PlusIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import DeleteTodoDialog from './_delete';
 
 const TodosPage = ({ todos: initialTodos }: { todos: Todo[] }) => {
     const [todos, setTodos] = useState<Todo[]>(initialTodos);
+    const status = useConnectionStatus();
 
     useEchoPublic('todos', 'TodoUpdated', (e: { todo: Todo }) => {
         setTodos((prevTodos) =>
@@ -53,6 +54,7 @@ const TodosPage = ({ todos: initialTodos }: { todos: Todo[] }) => {
             <Head title="Todos" />
             <Heading
                 title="Todos"
+                description={`Broadcast connection status: ${status.toString().toUpperCase()}`}
                 action={
                     <Button asChild>
                         <Link href={create().url}>

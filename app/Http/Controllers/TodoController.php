@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TodoCreated;
+use App\Events\TodoUpdated;
+use App\Events\TodoDeleted;
 use App\Models\Todo;
 use App\Http\Requests\StoreTodoRequest;
 use App\Http\Requests\UpdateTodoRequest;
@@ -16,7 +19,7 @@ class TodoController extends Controller
     public function index()
     {
         return Inertia::render('todos/index', [
-            'todos' => TodoResource::collection(Todo::take(10)->get()),
+            'todos' => TodoResource::collection(Todo::orderBy('id', 'desc')->take(10)->get()),
         ]);
     }
 
@@ -25,7 +28,7 @@ class TodoController extends Controller
      */
     public function create()
     {
-        //
+        return Inertia::render('todos/create');
     }
 
     /**
@@ -33,7 +36,11 @@ class TodoController extends Controller
      */
     public function store(StoreTodoRequest $request)
     {
-        //
+        $todo = Todo::create($request->validated());
+
+        broadcast(new TodoCreated($todo))->toOthers();
+
+        return to_route('todos.index')->with('success', 'Todo created successfully');
     }
 
     /**
@@ -61,7 +68,9 @@ class TodoController extends Controller
     {
         $todo->update($request->validated());
 
-        return redirect()->back()->with('success', 'Todo updated successfully');
+        broadcast(new TodoUpdated($todo))->toOthers();
+
+        return to_route('todos.index')->with('success', 'Todo updated successfully');
     }
 
     /**
@@ -69,6 +78,11 @@ class TodoController extends Controller
      */
     public function destroy(Todo $todo)
     {
-        //
+        $todoId = $todo->id;
+        $todo->delete();
+
+        broadcast(new TodoDeleted($todoId))->toOthers();
+
+        return to_route('todos.index')->with('success', 'Todo deleted successfully');
     }
 }

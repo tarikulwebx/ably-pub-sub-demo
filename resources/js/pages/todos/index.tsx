@@ -10,20 +10,54 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
-import { edit as editTodo } from '@/routes/todos';
+import { create, edit as editTodo } from '@/routes/todos';
 import { type Todo } from '@/types';
 import { Head, Link } from '@inertiajs/react';
+import { useEchoPublic } from '@laravel/echo-react';
 import { PencilIcon, PlusIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import DeleteTodoDialog from './_delete';
 
-const TodosPage = ({ todos }: { todos: Todo[] }) => {
+const TodosPage = ({ todos: initialTodos }: { todos: Todo[] }) => {
+    const [todos, setTodos] = useState<Todo[]>(initialTodos);
+
+    useEchoPublic('todos', 'TodoUpdated', (e: { todo: Todo }) => {
+        setTodos((prevTodos) =>
+            prevTodos.map((todo) => (todo.id === e.todo.id ? e.todo : todo)),
+        );
+    });
+
+    useEchoPublic('todos', 'TodoCreated', (e: { todo: Todo }) => {
+        setTodos((prevTodos) => {
+            // Check if todo already exists
+            const exists = prevTodos.some((todo) => todo.id === e.todo.id);
+            if (exists) {
+                return prevTodos;
+            }
+            return [e.todo, ...prevTodos];
+        });
+    });
+
+    useEchoPublic('todos', 'TodoDeleted', (e: { todoId: number }) => {
+        setTodos((prevTodos) =>
+            prevTodos.filter((todo) => todo.id !== e.todoId),
+        );
+    });
+
+    useEffect(() => {
+        setTodos(initialTodos);
+    }, [initialTodos]);
+
     return (
         <AppLayout>
             <Head title="Todos" />
             <Heading
                 title="Todos"
                 action={
-                    <Button>
-                        <PlusIcon /> Add Todo
+                    <Button asChild>
+                        <Link href={create().url}>
+                            <PlusIcon /> Add Todo
+                        </Link>
                     </Button>
                 }
                 className="my-8"
@@ -50,15 +84,18 @@ const TodosPage = ({ todos }: { todos: Todo[] }) => {
                                     <TableCell>{todo.created_at}</TableCell>
                                     <TableCell>{todo.updated_at}</TableCell>
                                     <TableCell>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            asChild
-                                        >
-                                            <Link href={editTodo(todo)}>
-                                                <PencilIcon />
-                                            </Link>
-                                        </Button>
+                                        <div className="flex items-center gap-1">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                asChild
+                                            >
+                                                <Link href={editTodo(todo)}>
+                                                    <PencilIcon />
+                                                </Link>
+                                            </Button>
+                                            <DeleteTodoDialog todo={todo} />
+                                        </div>
                                     </TableCell>
                                 </TableRow>
                             ))}

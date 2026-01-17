@@ -26,6 +26,10 @@ export interface SharedData {
     name: string;
     auth: Auth;
     sidebarOpen: boolean;
+    flash: {
+        success: string;
+        error: string;
+    };
     [key: string]: unknown;
 }
 
@@ -39,4 +43,13 @@ export interface User {
     created_at: string;
     updated_at: string;
     [key: string]: unknown; // This allows for additional properties...
+}
+
+export interface Todo {
+    id: number;
+    title: string;
+    description: string;
+    completed: boolean;
+    created_at: string;
+    updated_at: string;
 }

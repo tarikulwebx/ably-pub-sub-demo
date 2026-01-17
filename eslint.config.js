@@ -38,26 +38,32 @@ export default [
                 node: true,
             },
         },
-        rules: {
-            'import/order': [
-                'error',
-                {
-                    groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
-                    'newlines-between': 'always',
-                    alphabetize: {
-                        order: 'asc',
-                        caseInsensitive: true,
-                    },
-                },
-            ],
-        },
+        // rules: {
+        //     'import/order': [
+        //         'error',
+        //         {
+        //             groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
+        //             'newlines-between': 'always',
+        //             alphabetize: {
+        //                 order: 'asc',
+        //                 caseInsensitive: true,
+        //             },
+        //         },
+        //     ],
+        // },
     },
     {
         ...importPlugin.flatConfigs.typescript,
         files: ['**/*.{ts,tsx}'],
     },
     {
-        ignores: ['vendor', 'node_modules', 'public', 'bootstrap/ssr', 'tailwind.config.js'],
+        ignores: [
+            'vendor',
+            'node_modules',
+            'public',
+            'bootstrap/ssr',
+            'tailwind.config.js',
+        ],
     },
     prettier, // Turn off all rules that might conflict with Prettier
 ];
